@@ -1,0 +1,146 @@
+:root{
+  --navy:#2c3e50; --navy-2:#34495e; --accent:#e74c3c;
+  --font:'Poppins','Segoe UI',Roboto,Arial,sans-serif;
+  --header-h:68px;
+}
+html,body{margin:0;padding:0;height:100%;font-family:var(--font);}
+body{display:flex;flex-direction:column;background:#e5e7eb;}
+
+/* ===== Header ===== */
+#app-header{
+  flex:0 0 var(--header-h);height:var(--header-h);box-sizing:border-box;
+  display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:var(--navy);color:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.35);position:relative;z-index:1200;
+}
+#app-header .logos{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+#app-header .logos img{height:46px;width:auto;object-fit:contain;display:block;}
+#app-header .titles{min-width:0;margin-left:4px;}
+#app-header h1{margin:0;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#app-header p{margin:2px 0 0;font-size:12.5px;font-weight:400;color:#c3ccd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ===== Peta ===== */
+#map{flex:1 1 auto;width:100%;min-height:0;padding:0 !important;background:#dfe3e8 !important;}
+.leaflet-top.leaflet-left .leaflet-control-zoom{margin:10px 0 0 10px;}
+.leaflet-control-zoom{border:2px solid rgba(0,0,0,.25) !important;border-radius:6px !important;overflow:hidden;box-shadow:none !important;}
+.leaflet-control-zoom a{width:34px !important;height:34px !important;line-height:34px !important;font-size:20px !important;color:#222 !important;}
+
+/* ===== Kontrol layer (kanan atas) ===== */
+.leaflet-control-layers{
+  font-family:var(--font);font-size:13px;color:#222;
+  border:2px solid rgba(0,0,0,.28) !important;border-radius:6px !important;
+  background:#fff;box-shadow:none !important;
+}
+.leaflet-control-layers-expanded{padding:10px 12px !important;}
+.leaflet-control-layers label{margin:0;}
+.leaflet-control-layers-selector{margin:0 6px 0 0;accent-color:#2b7fd8;}
+.leaflet-control-layers-base label,.leaflet-control-layers-overlays label{display:block;padding:2px 0;}
+.leaflet-control-layers-separator{margin:7px -12px !important;border-top:1px solid #ddd !important;}
+
+/* ===== Tombol info + kartu legenda ===== */
+.card{
+  font-family:var(--font);background:#fff;border-radius:8px;
+  box-shadow:0 2px 10px rgba(0,0,0,.28);color:#333;line-height:1.5;
+}
+
+.guide-wrap{margin:0 0 14px 12px !important;}
+.guide{width:250px;padding:14px 16px 12px;border-left:5px solid var(--accent);margin:0 !important;font-size:12.5px;position:relative;}
+.guide h3{margin:0 0 8px;font-size:15px;font-weight:600;color:#111;}
+.guide p{margin:0 0 6px;color:#555;}
+.guide ul{margin:0;padding-left:18px;color:#555;}
+.guide li{margin:3px 0;}
+.guide li b{color:#111;font-weight:600;}
+.guide .close{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;line-height:1;color:#999;cursor:pointer;}
+.guide .close:hover{color:#333;}
+
+.legend{padding:12px 16px 10px;margin:0 12px 14px 0 !important;min-width:190px;font-size:13px;}
+.legend h4{margin:0 0 8px;font-size:14px;font-weight:600;color:#111;}
+.legend .row{display:flex;align-items:center;gap:10px;margin:5px 0;}
+.legend .sw{width:20px;height:20px;border-radius:3px;flex:0 0 20px;}
+.legend hr{border:0;border-top:1px solid #ddd;margin:9px 0;}
+.legend .line{width:20px;height:0;border-top:3px solid;flex:0 0 20px;}
+.legend .kel{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font-size:12px;}
+.legend .kel div{display:flex;align-items:center;gap:7px;}
+.legend .kel i{width:12px;height:12px;border-radius:2px;flex:0 0 12px;}
+.legend .sub{font-size:12px;font-weight:600;color:#111;margin:0 0 5px;}
+
+.leaflet-popup-content{font-family:var(--font);font-size:13px;}
+
+@media (max-width:700px){
+  .guide-wrap{display:none;}
+  :root{--header-h:58px;}
+  #app-header{padding:0 10px;gap:8px;}
+  #app-header .logos{gap:6px;} #app-header .logos img{height:34px;}
+  #app-header h1{font-size:14px;} #app-header p{font-size:10.5px;}
+  .legend{min-width:0;font-size:12px;padding:8px 10px;margin:0 6px 20px 0 !important;}
+  .legend .kel{display:none;} .legend .sub-kel{display:none;}
+}
+
+/* Tombol info "i" */
+.info-box{
+  margin:10px 0 0 10px !important;background:#fff;color:#222;font-family:var(--font);
+  border:2px solid rgba(0,0,0,.25);border-radius:6px;
+  width:34px;height:34px;line-height:32px;text-align:center;font-size:16px;font-weight:600;
+  cursor:pointer;box-sizing:border-box;
+}
+.info-box.open{
+  width:340px;max-width:calc(100vw - 80px);height:auto;line-height:1.55;
+  padding:10px 14px;text-align:justify;font-size:12.5px;font-weight:400;cursor:default;
+  box-shadow:0 2px 10px rgba(0,0,0,.28);
+}
+
+/* Tombol buka kembali panduan */
+.guide-open{
+  display:none;width:34px;height:34px;padding:0;border:2px solid rgba(0,0,0,.25);border-radius:6px;
+  background:#fff;color:#222;font:600 16px/30px var(--font);text-align:center;cursor:pointer;
+}
+.guide-open:hover{background:#f4f4f4;}
+
+/* Menu layer: satu tombol (>> saat terbuka, ikon saat tertutup) */
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none !important;} /* sembunyikan » bawaan qgis2web agar tidak dobel */
+.leaflet-control-layers-expanded{padding:4px 12px 8px !important;min-width:176px;font-size:12.5px !important;}
+.leaflet-control-layers-expanded .leaflet-control-layers-list{margin:0;}
+.lc-toggle{
+  display:flex;align-items:center;justify-content:flex-end;height:22px;margin:0 -6px 2px 0;padding:0;
+  font-size:20px;line-height:1;color:#444 !important;text-decoration:none;cursor:pointer;
+}
+.lc-toggle:hover{color:#000 !important;}
+.leaflet-control-layers.lc-collapsed{padding:0 !important;width:34px;min-width:0;height:34px;overflow:hidden;}
+.lc-collapsed .leaflet-control-layers-list{display:none !important;}
+.lc-collapsed .lc-toggle{
+  width:34px;height:34px;margin:0;font-size:0;
+  background:#fff url(../../lib/css/images/layers.png) center/20px 20px no-repeat;
+}
+
+/* Simbol titik banjir di legenda */
+.legend .dot{width:14px;height:14px;border-radius:50%;border:1px solid #000;flex:0 0 14px;box-sizing:border-box;margin:0 3px;}
+
+.legend .row img{width:20px;height:20px;flex:0 0 20px;object-fit:contain;}
+
+/* Menu layer: rapatkan sisi kanan ke tulisan */
+.leaflet-control-layers-expanded{min-width:0 !important;padding:4px 8px 8px 12px !important;}
+.leaflet-control-layers-expanded .leaflet-control-layers-list{padding-right:0 !important;margin-right:0 !important;}
+.leaflet-control-layers-expanded .leaflet-control-layers-overlays label{padding-right:0;}
+.lc-toggle{margin-right:0 !important;}
+
+/* Label kelurahan: sama dengan qgis2web (Times New Roman 13px, hitam, halo #fafafa 4.2px) */
+.leaflet-tooltip.css_Kelurahan_Blimbing_1 {
+    padding: 0 !important; margin: 0 !important; white-space: nowrap;
+    background: none; border: none; box-shadow: none;
+    font: 13px 'Times New Roman', serif; font-weight: normal; color: #000000;
+    pointer-events: none !important;
+    text-shadow: -2px 0px 0 #fafafa,-1px -1px 0 #fafafa,-1px 0px 0 #fafafa,-1px 1px 0 #fafafa,0px -2px 0 #fafafa,0px -1px 0 #fafafa,0px 1px 0 #fafafa,0px 2px 0 #fafafa,1px -1px 0 #fafafa,1px 0px 0 #fafafa,1px 1px 0 #fafafa,2px 0px 0 #fafafa;
+}
+
+/* ===== Tombol Google Maps pada popup titik ===== */
+.gmaps-actions{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #e3e6ea;}
+.leaflet-container a.gmaps-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:8px 12px;border-radius:6px;background:#1a73e8;color:#fff !important;
+  font-family:var(--font);font-size:12.5px;font-weight:500;text-decoration:none;
+  line-height:1.2;text-align:center;transition:background .15s;
+}
+.leaflet-container a.gmaps-btn:hover{background:#1558b0;color:#fff !important;}
+.leaflet-container a.gmaps-btn-alt{background:#fff;color:#1a73e8 !important;border:1px solid #1a73e8;padding:7px 12px;}
+.leaflet-container a.gmaps-btn-alt:hover{background:#e8f0fe;color:#1558b0 !important;}
+.gmaps-ico{font-style:normal;font-size:14px;line-height:1;}

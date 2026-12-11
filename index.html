@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000">
+<title>Sistem Informasi Geografis Bencana</title>
+<link rel="stylesheet" href="resources/ol.css">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<header id="top">
+  <div class="logos"><img src="logos/kota_malang.png" alt="Logo Kota Malang"><img src="logos/bpbd_malang.png" alt="Logo BPBD Kota Malang"><img src="logos/unesa.png" alt="Logo UNESA"></div>
+  <div class="ttl"><h1>Sistem Informasi Geografis Bencana</h1></div>
+  <nav><a data-nav="peta" class="on">Katalog</a></nav>
+</header>
+<div id="map"></div>
+<div id="popup"><button id="pclose">×</button><div id="pbody"></div></div>
+
+<div id="tl">
+  <button id="menuBtn">▦ Menu</button><button id="gbtn" title="Panduan Penggunaan">?</button>
+</div>
+
+
+
+<div id="br">
+  <div id="bmenu"></div>
+  <button id="bm"><span id="bmThumb"></span><em id="bmName">Peta Dasar</em></button>
+  <div class="zc"><button id="zi">+</button><button id="zo">−</button><button id="loc" title="Lokasi saya">◎</button></div>
+</div>
+<div id="coord">Lat 0 °S &nbsp;&nbsp; Long 0 °E</div>
+
+<aside id="guide" class="card"><button id="gx" aria-label="Tutup">×</button>
+  <h3>Panduan Penggunaan</h3>
+  <p>Gunakan WebGIS ini untuk memantau persebaran titik cuaca ekstrim di Kecamatan Blimbing, Kota Malang.</p>
+  <ul><li><b>Buka Katalog</b> untuk melihat daftar layer peta yang tersedia beserta keterangan setiap layer.</li>
+  <li><b>Klik titik</b> untuk melihat keterangan titik.</li>
+  <li><b>Gunakan Menu</b> untuk melihat dan mengunduh peta dalam format PDF.</li>
+  <li><b>Pilih Peta Dasar</b> di kanan bawah untuk mengganti tampilan menjadi Satelit, Jalan, atau Topografi.</li></ul>
+</aside>
+<div id="viewer"><iframe id="vf" title="WebGIS"></iframe><button id="vback">Kembali ke Katalog</button></div>
+<div id="pm"><div class="pbox">
+  <button id="pmx" aria-label="Tutup">×</button>
+  <aside class="plist"><h3>Menu</h3><p>Pilih peta untuk dilihat dan diunduh (PDF)</p><div id="pl"></div></aside>
+  <section class="pdet" id="pd"></section>
+</div></div>
+<div id="modal"><div class="mbox"><div class="mh"><b id="mt"></b><button id="mx">×</button></div><div id="mc"></div></div></div>
+<input type="file" id="file" accept=".geojson,.json,.js,.txt" multiple hidden>
+
+<script src="resources/ol.js"></script>
+<script src="layers/data_kelurahan.js"></script>
+<script src="pdf/daftar_pdf.js"></script>
+<script src="js/app.js"></script>
+</body></html>

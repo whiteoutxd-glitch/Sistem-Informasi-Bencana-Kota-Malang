@@ -1,0 +1,97 @@
+/* Rekap jumlah kerawanan / titik kejadian + pengaturan tampilan awal panel (semua tertutup kecuali Panduan Penggunaan) */
+(function(){
+ if(typeof map==='undefined')return;
+ var W={'tinggi':'#fe4d64','sedang':'#f8b548','banjir tinggi':'#c2170e','banjir sedang':'#cedf12','banjir rendah':'#279e0c','kerawanan tinggi':'#fe4d64','kerawanan sedang':'#f8b548','banjir':'#96a7fb','cuaca ekstrim':'#ffd037','tanah longsor':'#ff0f0f'};
+ var O=window.REKAP_WARNA||{}; for(var k in O)W[k]=O[k];
+ var flood=null,pts=null;
+ Object.keys(window).forEach(function(k){
+  if(!/^json_/.test(k))return; var o=window[k]; if(!o||!o.features||!o.features.length)return;
+  var f=o.features[0],pr=f.properties||{};
+  if(Object.keys(pr).some(function(x){return /^Genagan/.test(x);})||/^Banjir (Tinggi|Sedang|Rendah)/i.test(String(pr.REMARK||'')))flood=o;
+  else if(f.geometry&&f.geometry.type==='Point')pts=o;
+ });
+ function count(list,get){var c={};list.forEach(function(f){var v=String(get(f.properties)||'').trim();if(v)c[v]=(c[v]||0)+1;});return c;}
+ var c,tot=0,rows=[],judul,kolom,order,kata,none=false;
+ if(flood){
+  judul='Rekap Kerawanan Genangan'; kolom='Jumlah area';
+  c=count(flood.features,function(p){for(var x in p){if(/^Genagan/.test(x))return p[x];}return p.REMARK;});
+  order=['Kerawanan Tinggi','Kerawanan Sedang','Banjir Tinggi','Banjir Sedang','Banjir Rendah']; kata=window.REKAP_KATA||'area genangan'; if(window.REKAP_JUDUL)judul=window.REKAP_JUDUL;
+ }else if(pts){
+  judul='Rekap Titik Kejadian'; kolom='Jumlah titik';
+  c=count(pts.features,function(p){return p.Name;});
+  order=['Banjir','Cuaca Ekstrim','Tanah Longsor']; kata='titik kejadian';
+ }else{none=true;c={};order=[];kata='';}
+ var names=Object.keys(c).sort(function(a,b){
+  var ia=order.findIndex(function(o){return o.toLowerCase()===a.toLowerCase();}),ib=order.findIndex(function(o){return o.toLowerCase()===b.toLowerCase();});
+  return (ia<0?99:ia)-(ib<0?99:ib);});
+ names.forEach(function(n){tot+=c[n];rows.push([n,c[n]]);});
+ var parts=names.map(function(n){return flood?(c[n]+' area tingkat '+n.toLowerCase()):(c[n]+' '+n.toLowerCase());});
+ var penjelasan='Terdapat <b>'+tot+'</b> '+kata+': '+parts.join(', ').replace(/, ([^,]*)$/,' dan $1')+'.';
+
+ var st=document.createElement('style');
+ st.textContent=
+  '.rtg{border:1px solid #cfd4de;background:#fff;border-radius:6px;width:30px;height:28px;font-size:16px;line-height:1;cursor:pointer;color:#333;padding:0;flex:none}.rtg:hover{background:#eef1fb}'+
+  '.legend .lh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.legend .lh h4{margin:0!important}.legend.tutup .lh{margin-bottom:0}'+
+  '.legend.tutup .rtg,.rekap.tutup .rtg{background:#2f5bea;color:#fff;border-color:#2f5bea}'+
+  '.legend .lp{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:#444;max-width:230px}.legend .cnt{margin-left:auto;padding-left:14px;font-weight:600}'+
+  '.legend .tot{border-top:1px solid #ddd;margin-top:8px!important;padding-top:6px;font-weight:600}.legend .tot b{margin-left:auto}'+
+  '.rekap{background:rgba(255,255,255,.97);border-radius:8px;padding:12px 14px;box-shadow:0 1px 6px rgba(0,0,0,.3);font:12.5px Poppins,sans-serif;color:#222;width:262px;margin-top:8px!important}'+
+  '.rekap .rh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.rekap h4{margin:0;font-size:13.5px;font-weight:600}.rekap p{margin:0 0 8px;line-height:1.45;color:#444}'+
+  '.rekap table{width:100%;border-collapse:collapse}.rekap th,.rekap td{padding:5px 6px;white-space:nowrap;border-bottom:1px solid #e3e6ee;text-align:left}'+
+  '.rekap th{background:#f2f4f9;font-weight:600;font-size:12px}.rekap td:last-child,.rekap th:last-child{text-align:right}'+
+  '.rekap .sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.35)}.rekap tfoot td{font-weight:600;background:#f7f8fb;border-bottom:0}'+
+  '.rekap.tutup{background:transparent;box-shadow:none;padding:0;width:auto}.rekap.tutup h4{display:none}.rekap.tutup .rh{margin:0}'+
+  '.rekap.tutup .rtg{width:36px;height:34px;font-size:18px;box-shadow:0 1px 5px rgba(0,0,0,.4);float:right}'+
+  'html,body{overscroll-behavior:none}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}.leaflet-container{touch-action:none}'+
+  '@media(min-width:701px) and (max-width:900px) and (min-height:521px){.guide-wrap{margin-bottom:36px!important}.legend{margin-bottom:36px!important}}'+
+  '@media(max-width:700px),(max-height:520px){.guide-wrap{display:block!important;margin:0 0 106px 8px!important}.guide{width:min(240px,calc(100vw - 130px))!important;max-height:42vh;max-height:42dvh;overflow:auto;-webkit-overflow-scrolling:touch;font-size:11.5px!important;padding:10px 12px!important}.guide h3{font-size:13px!important}'+
+  '.legend{margin-bottom:34px!important}.legend h4{font-size:12.5px!important}.leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important}'+
+  '.leaflet-popup-content{max-width:calc(100vw - 90px)!important}.leaflet-popup-content img{max-width:100%!important;height:auto}.rekap{width:min(262px,calc(100vw - 70px))}}'+
+  '@media(max-height:520px){.guide-wrap{margin-bottom:34px!important}.guide{max-height:34vh!important;max-height:34dvh!important;font-size:11px!important;padding:8px 10px!important}.guide h3{font-size:12px!important;margin:0 18px 3px 0!important}.guide p{margin:0 0 3px!important}.guide li{margin:1px 0!important}.legend{margin-bottom:34px!important}}';
+ document.head.appendChild(st);
+
+ function toggler(box,body,btn){
+  btn.onclick=function(){var tutup=body.style.display!=='none';body.style.display=tutup?'none':'';btn.setAttribute('aria-expanded',tutup?'false':'true');box.classList.toggle('tutup',tutup);};
+ }
+ /* legenda: tambahkan tombol buka/tutup (simbol legenda tidak diubah). Mengembalikan {body,btn,lg} */
+ function wrapLegend(){
+  var lg=document.querySelector('.legend'); if(!lg)return null;
+  var h4=lg.querySelector('h4'),kids=Array.prototype.slice.call(lg.children).filter(function(e){return e!==h4;});
+  var head=document.createElement('div');head.className='lh';lg.insertBefore(head,h4);head.appendChild(h4);
+  head.insertAdjacentHTML('beforeend','<button type="button" class="rtg" title="Buka / tutup legenda" aria-expanded="true">&#9776;</button>');
+  var body=document.createElement('div');body.className='lb';lg.appendChild(body);
+  kids.forEach(function(e){body.appendChild(e);});
+  var btn=head.querySelector('.rtg');toggler(lg,body,btn);
+  return {lg:lg,body:body,btn:btn};
+ }
+ var closers=[];
+ if(pts){ /* titik: rekap digabung ke dalam legenda */
+  var w=wrapLegend(); if(w){
+   var p=document.createElement('p');p.className='lp';p.innerHTML=penjelasan;w.body.insertBefore(p,w.body.firstChild);
+   var first=null;
+   w.body.querySelectorAll('.row').forEach(function(r){
+    var t=r.textContent.trim().toLowerCase(),key=Object.keys(c).filter(function(n){return n.toLowerCase()===t;})[0];
+    if(key){r.insertAdjacentHTML('beforeend','<b class="cnt">'+c[key]+'</b>');first=r;}
+   });
+   if(first)first.insertAdjacentHTML('afterend','<div class="row tot"><span>Total</span><b>'+tot+'</b></div>');
+   closers.push(w.btn);
+  }
+ }else if(none){ /* peta tanpa rekap: hanya legenda dengan tombol buka/tutup */
+  var w3=wrapLegend(); if(w3)closers.push(w3.btn);
+ }else{ /* banjir: kotak rekap terpisah + legenda dengan tombol buka/tutup */
+  var ctl=L.control({position:'topright'});
+  ctl.onAdd=function(){
+   var d=L.DomUtil.create('div','rekap');
+   d.innerHTML='<div class="rh"><h4>'+judul+'</h4><button type="button" class="rtg" title="Buka / tutup rekap" aria-expanded="true">&#9776;</button></div><div class="rb"><p>'+penjelasan+'</p><table><thead><tr><th>Kategori</th><th>'+kolom+'</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td><i class="sw" style="background:'+(W[r[0].toLowerCase()]||'#999')+'"></i>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+
+    '</tbody><tfoot><tr><td>Total</td><td>'+tot+'</td></tr></tfoot></table></div>';
+   toggler(d,d.querySelector('.rb'),d.querySelector('.rtg'));
+   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d;
+  };
+  ctl.addTo(map); closers.push(document.querySelector('.rekap .rtg'));
+  var w2=wrapLegend(); if(w2)closers.push(w2.btn);
+ }
+ /* tampilan awal: rekap, legenda, dan menu layer tertutup; Panduan Penggunaan tetap terbuka */
+ closers.forEach(function(b){if(b)b.click();});
+ var lc=window.layerCtrl&&layerCtrl.getContainer&&layerCtrl.getContainer(); if(lc)lc.classList.add('lc-collapsed');
+})();

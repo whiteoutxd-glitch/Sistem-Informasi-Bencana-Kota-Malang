@@ -1,0 +1,1 @@
+var json_CuacaEkstrim_3 = {"type":"FeatureCollection","name":"CuacaEkstrim_3","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"Name":"Banjir"},"geometry":{"type":"Point","coordinates":[112.640873999999712,-7.990671]}}]}

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,width=device-width">
+    <title>Peta Persebaran Titik Cuaca Ekstrim - BPBD Kota Malang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="../lib/css/leaflet.css">
+    <link rel="stylesheet" href="../lib/css/qgis2web.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <header id="app-header">
+        <div class="logos">
+            <img src="../../logos/kota_malang.png" alt="Logo Kota Malang">
+            <img src="../../logos/bpbd_malang.png" alt="Logo BPBD Kota Malang">
+            <img src="../../logos/unesa.png" alt="Logo UNESA">
+        </div>
+        <div class="titles">
+            <h1>Sistem Informasi Geografis Bencana</h1>
+            <p>Peta Persebaran Titik Cuaca Ekstrim - BPBD Kota Malang, Kecamatan Blimbing Periode Bulan Januari-April Tahun 2026</p>
+        </div>
+    </header>
+    <div id="map"></div>
+
+    <script src="../lib/js/leaflet.js"></script>
+    <script src="../lib/js/multi-style-layer.js"></script>
+    <script src="../lib/js/Autolinker.min.js"></script>
+    <script src="../lib/js/rbush.min.js"></script>
+    <script src="../lib/js/labelgun.min.js"></script>
+    <script src="../lib/js/labels.js"></script>
+    <script src="js/gmaps.js"></script>
+    <script src="../lib/data/Kelurahan_Blimbing_1.js"></script>
+    <script src="../lib/data/Sungai_3.js"></script>
+    <script src="data/TitikAncaman_4.js"></script>
+    <script>
+    var map = L.map('map', {zoomControl: false, maxZoom: 22, minZoom: 10});
+    L.control.zoom({position: 'topleft'}).addTo(map);
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+
+    /* ---------- Peta satelit (bisa dicentang) ---------- */
+    var layerSat = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+        maxZoom: 22, maxNativeZoom: 20,
+        attribution: 'Map data &copy; Google'
+    });
+    layerSat.addTo(map);
+
+    /* ---------- Layer Kelurahan (hijau, garis batas hitam, transparan 15%) ---------- */
+    map.createPane('pane_kel').style.zIndex = 401;
+    var layerKel = L.geoJson(json_Kelurahan_Blimbing_1, {
+        pane: 'pane_kel', interactive: false,
+        style: {color: 'rgb(0,0,0)', weight: 0.76, opacity: 1, fill: true,
+                fillColor: 'rgb(171,239,44)', fillOpacity: 0.15}
+    });
+
+    /* ---------- Sungai ---------- */
+    map.createPane('pane_sungai').style.zIndex = 403;
+    var layerSungai = L.geoJson(json_Sungai_3, {
+        pane: 'pane_sungai', interactive: false,
+        style: {color: 'rgb(77,237,243)', weight: 2, lineCap: 'square', lineJoin: 'bevel', opacity: 1, fillOpacity: 0}
+    });
+
+    /* ---------- Titik Ancaman (gaya asli qgis2web) ---------- */
+    function esc(v) { return v !== null && v !== undefined ? autolinker.link(String(v)) : ''; }
+    var titikColors = {
+        'Banjir': 'rgba(150,167,251,1.0)',
+        'Cuaca Ekstrim': 'rgba(255,208,55,1.0)',
+        'Tanah Longsor': 'rgba(255,15,15,1.0)'
+    };
+    function styleTitik(f, outer) {
+        return {
+            pane: 'pane_titik', radius: outer ? 6.8 : 1.4875, opacity: 1, color: 'rgba(0,0,0,1.0)',
+            weight: outer ? 1.0 : 2.0, fill: true, fillOpacity: 1,
+            fillColor: titikColors[String(f.properties['Name'])] || '#cccccc', interactive: true
+        };
+    }
+    map.createPane('pane_titik').style.zIndex = 404;
+    var layerTitik = new L.geoJson.multiStyle(json_TitikAncaman_4, {
+        attribution: '', interactive: true, pane: 'pane_titik',
+        onEachFeature: function (f, layer) {
+            var n = f.properties['Name'];
+            var tableHtml = '<table><tr><td>' + (n !== null && n !== undefined ? esc(n) : '') + '</td></tr></table>';
+            layer.bindPopup(function () {
+                // pin Google Maps = koordinat titik ini, tepat sama dengan titik di peta
+                return tableHtml + GMapsLink.buttonsHtml(f.geometry);
+            }, {maxHeight: 400, minWidth: 190});
+        },
+        pointToLayers: [
+            function (f, latlng) { return L.circleMarker(latlng, styleTitik(f, true)); },
+            function (f, latlng) { return L.circleMarker(latlng, styleTitik(f, false)); }
+        ]
+    });
+
+    [layerKel, layerSungai, layerTitik].forEach(function (l) { l.addTo(map); });
+    map.fitBounds(layerKel.getBounds(), {padding: [20, 20]});
+
+    /* ---------- Kontrol layer ---------- */
+    var layerCtrl = L.control.layers(
+        null,
+        {
+            'Batas Kelurahan': layerKel,
+            'Titik Ancaman': layerTitik,
+            'Sungai': layerSungai
+        },
+        {collapsed: false, position: 'topright'}
+    ).addTo(map);
+    (function () {
+        var box = layerCtrl.getContainer();
+        var btn = L.DomUtil.create('a', 'lc-toggle');
+        btn.href = '#'; btn.title = 'Tutup / buka menu layer'; btn.innerHTML = '&raquo;';
+        box.insertBefore(btn, box.firstChild);
+        function setCollapsed(c) { box.classList.toggle('lc-collapsed', c); }
+        L.DomEvent.on(btn, 'click', function (e) {
+            L.DomEvent.stop(e);
+            setCollapsed(!box.classList.contains('lc-collapsed'));
+        });
+        if (window.innerWidth <= 700) setCollapsed(true);   // di HP mulai dalam keadaan tertutup
+    })();
+
+    /* ---------- Tombol info "i" (kiri atas, di bawah zoom) ---------- */
+    var infoText = 'Pemetaan ini bertujuan mengetahui persebaran titik banjir dan menyediakan informasi spasial untuk mendukung mitigasi serta kesiapsiagaan bencana. Peta disusun melalui pengolahan data lokasi kejadian banjir menggunakan Sistem Informasi Geografis (SIG). Hasilnya diharapkan dapat membantu menentukan prioritas penanganan, perencanaan evakuasi, dan upaya pengurangan risiko bencana secara efektif.';
+    var info = L.control({position: 'topleft'});
+    info.onAdd = function () {
+        var d = L.DomUtil.create('div', 'info-box');
+        d.innerHTML = 'i';
+        function open()  { d.classList.add('open');    d.innerHTML = infoText; }
+        function close() { d.classList.remove('open'); d.innerHTML = 'i'; }
+        d.addEventListener('mouseenter', open);
+        d.addEventListener('mouseleave', close);
+        d.addEventListener('click', function () { d.classList.contains('open') ? close() : open(); });
+        L.DomEvent.disableClickPropagation(d);
+        L.DomEvent.disableScrollPropagation(d);
+        return d;
+    };
+    info.addTo(map);
+
+    /* ---------- Panel panduan (kiri bawah) - bisa ditutup & dibuka lagi ---------- */
+    var guide = L.control({position: 'bottomleft'});
+    guide.onAdd = function () {
+        var wrap = L.DomUtil.create('div', 'guide-wrap');
+        wrap.innerHTML =
+            '<div class="card guide">' +
+            '<button class="close" title="Tutup panduan" aria-label="Tutup panduan">&times;</button>' +
+            '<h3>Panduan Penggunaan</h3>' +
+            '<p>Gunakan WebGIS ini untuk memantau persebaran titik ancaman bencana di Kecamatan Blimbing, Kota Malang.</p>' +
+            '<ul>' +
+            '<li><b>Klik titik</b> untuk melihat jenis ancamannya.</li>' +
+            '<li><b>Tekan &ldquo;Buka di Google Maps&rdquo;</b> pada popup untuk membuka lokasi titik tersebut di Google Maps.</li>' +
+            '<li><b>Gunakan Menu Kanan</b> untuk mengaktifkan atau menonaktifkan layer.</li>' +
+            '</ul></div>' +
+            '<button class="guide-open" title="Buka panduan penggunaan" aria-label="Buka panduan penggunaan">?</button>';
+        var card = wrap.querySelector('.guide'), openBtn = wrap.querySelector('.guide-open');
+        function show(v) { card.style.display = v ? 'block' : 'none'; openBtn.style.display = v ? 'none' : 'block'; }
+        wrap.querySelector('.close').onclick = function () { show(false); };
+        openBtn.onclick = function () { show(true); };
+        show(true);
+        L.DomEvent.disableClickPropagation(wrap);
+        L.DomEvent.disableScrollPropagation(wrap);
+        return wrap;
+    };
+    guide.addTo(map);
+
+    /* ---------- Legenda (kanan bawah) ---------- */
+    var legend = L.control({position: 'bottomright'});
+    legend.onAdd = function () {
+        var d = L.DomUtil.create('div', 'card legend');
+        d.innerHTML =
+            '<h4>Titik Ancaman</h4>' +
+            '<div class="row"><img src="legend/TitikAncaman_4_Banjir0.png" alt="">Banjir</div>' +
+            '<div class="row"><img src="legend/TitikAncaman_4_CuacaEkstrim1.png" alt="">Cuaca Ekstrim</div>' +
+            '<div class="row"><img src="legend/TitikAncaman_4_TanahLongsor2.png" alt="">Tanah Longsor</div>' +
+            '<hr>' +
+            '<div class="row"><span class="line" style="border-color:rgb(77,237,243)"></span>Sungai</div>' +
+            '<div class="row"><span class="sw" style="display:inline-block;width:18px;height:12px;background:rgba(171,239,44,0.15);border:1px solid #000;box-sizing:border-box"></span>Kelurahan</div>';
+        L.DomEvent.disableClickPropagation(d);
+        return d;
+    };
+    legend.addTo(map);
+
+    /* ---------- Label nama kelurahan ---------- */
+    var i = 0;
+    layerKel.eachLayer(function (layer) {
+        var nm = layer.feature.properties['q2wHide_NAMOBJ'];
+        layer.bindTooltip(nm ? '<div style="color:#323232;font-size:11pt;font-weight:bold;font-family:\'Times New Roman\',serif;">' + nm + '</div>' : '',
+            {permanent: true, offset: [0, -16], className: 'css_Kelurahan_Blimbing_1'});
+        labels.push(layer);
+        totalMarkers += 1;
+        layer.added = true;
+        addLabel(layer, i);
+        i++;
+    });
+    resetLabels([layerKel]);
+    map.on('zoomend layeradd layerremove', function () { resetLabels([layerKel]); });
+    </script>
+<script src="../basemap.js"></script>
+<script src="../admin/Kecamatan_Kabupaten_Malang.js"></script>
+<script src="../admin/Kecamatan_Kota_Malang.js"></script>
+<script src="../admin.js"></script>
+<script src="../rekap.js"></script>
+</body>
+</html>
